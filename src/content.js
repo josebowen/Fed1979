@@ -44,6 +44,7 @@ export const PEOPLE = {
   gramley: ['Lyle Gramley', 'Governor'],
   solomon: ['Anthony Solomon', 'President, New York Fed'],
   ford: ['William Ford', 'President, Atlanta Fed'],
+  horn: ['Karen Horn', 'President, Cleveland Fed'],
   keehn: ['Silas Keehn', 'President, Chicago Fed, voting alternate'],
 };
 export const isGov = (id) => /Governor|Chairman|Board/.test(PEOPLE[id][1]);
@@ -53,7 +54,7 @@ export const POS = [['tight', 'Against: wanted firmer'], ['maj', 'Voted for the 
 
 export const BRIEF = {
   title: 'Three meetings, one argument',
-  body: `<p>August 1979. Consumer prices are up 11.8 percent from a year earlier. Paul Volcker has been Fed chairman for six weeks. The economy may already be sliding into recession.</p>
+  body: `<p>September 1979. Consumer prices in August were up 11.8 percent from a year earlier. Paul Volcker has been Fed chairman for six weeks. The economy may already be sliding into recession.</p>
   <p>You sit along the wall as a staff economist. The twelve voting members at the table are real people, and every vote you will see is the real roll call. Before each vote you read the record, predict how the room splits, and make your own recommendation. Then the room votes as it really did.</p>
   <p>You are scored on reading the evidence: who argued what, and how the votes fell. You are never scored on agreeing with the Fed.</p>
   <p class="contest"><b>Contested.</b> Economists still disagree about whether this policy was necessary, whether it could have cost less, and who paid for it. Fed1979 presents those arguments with their sources and takes no side.</p>`,
@@ -254,7 +255,7 @@ export const VOTELOG = [
   { label: 'Sept 18, 1979. Board: discount rate to 11 percent', s: 0, src: 'ar79', yes: ['volcker', 'schultz', 'wallich', 'coldwell'], no: { partee: 'preferred a steady course', teeters: 'preferred a steady course', rice: 'preferred a steady course' } },
   { label: 'Oct 6, 1979. FOMC: the new reserves method', s: 1, src: 'r1006', yes: ['volcker', 'balles', 'black', 'coldwell', 'kimbrel', 'mayo', 'partee', 'rice', 'schultz', 'teeters', 'wallich', 'timlen'], no: {} },
   { label: 'July 1, 1982. FOMC directive: tolerate faster money growth', s: 2, src: 'r0701', yes: ['volcker', 'solomon', 'balles', 'gramley', 'martin', 'partee', 'rice', 'keehn'], no: { black: 'wanted firmer', ford: 'wanted firmer', wallich: 'wanted firmer', teeters: 'wanted easier' } },
-  { label: 'Oct 5, 1982. FOMC: give M1 much less weight', s: 2, src: 'r1005', yes: ['volcker', 'solomon', 'balles', 'gramley', 'martin', 'partee', 'rice', 'teeters', 'wallich'], no: { black: '', ford: '' } },
+  { label: 'Oct 5, 1982. FOMC: give M1 much less weight', s: 2, src: 'r1005', yes: ['volcker', 'solomon', 'balles', 'gramley', 'martin', 'partee', 'rice', 'teeters', 'wallich'], no: { black: '', ford: '', horn: '' } },
 ];
 // Further verbatim lines from the transcripts, shown on member cards once that session's roll is called.
 export const MORE_QUOTES = [
