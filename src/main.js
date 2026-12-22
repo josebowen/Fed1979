@@ -1,5 +1,5 @@
 // Fed1979. App shell: renderer, fixed camera, state machine, panel, speech bubbles, data board, cards.
-import { EF } from './effort.js';
+import { EF } from './effort.js'; import { FU } from './followup.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -142,7 +142,7 @@ function updateLabels() {
     const p = project(room.anchors.seat(i)), on = (meet || S.name === 'brief') && p.ok && p.x > -30 && p.x < W + 30;
     el.style.opacity = on ? 1 : 0; el.style.pointerEvents = on ? 'auto' : 'none'; if (!on) return;
     const up = i > 0 && i < 11 ? (wide ? -((i - 1) % 3) * 17 : i % 2 ? (ph ? -22 : -44) : 0) : 0;
-    el.style.transform = `translate(${p.x.toFixed(1)}px,${(p.y + up).toFixed(1)}px) translate(-50%,-100%)`;
+    el.style.transform = `translate(${Math.min(W < 820 ? 1e4 : W - $('#panel').offsetWidth - 30 - el.offsetWidth / 2, Math.max(el.offsetWidth / 2 + 6, p.x)).toFixed(1)}px,${(p.y + up).toFixed(1)}px) translate(-50%,-100%)`;
   });
   // speech bubble follows the current speaker
   const sp = S.speaker;
@@ -386,12 +386,21 @@ function trail() {
   const calTxt = CONF.map((c, i) => cal[i][1] ? `${c}: right ${cal[i][0]} of ${cal[i][1]}` : '').filter(Boolean).join('. ');
   return `<h3>Your reasoning, played back</h3><div class="tw"><table class="trail"><thead><tr><th>Session</th><th>Speakers you placed</th><th>Split you predicted</th><th>Your call and the fact behind it</th></tr></thead><tbody>${rows}</tbody></table></div>${calTxt ? `<p class="hint">How sure you were against how you did. ${calTxt}.</p>` : ''}${EF.html()}`;
 }
+function follow() {
+  const items = [], log = [];
+  SES.forEach((x, i) => { const a = S.ans[i], o = sortOpts(x);
+    x.quotes.forEach((q, j) => { if (a.sort[j] === undefined) return; items.push({ topic: `${x.short}. ${x.sortOpts ? 'What ' + surname(q[0]) + ' was saying' : surname(q[0]) + "'s vote"}`, said: (o.find((z) => z[0] === a.sort[j]) || ['', ''])[1], ok: a.sort[j] === q[3], conf: a.cf[j] }); });
+    if (a.predChecked) items.push({ topic: `${x.short}. How the room would split`, said: x.predict[a.pred][0], ok: !!x.predict[a.pred][1], conf: a.predConf });
+    items.filter((z) => z.topic.startsWith(x.short)).forEach((z) => log.push(`${z.topic}: ${z.said} ${z.ok ? '✓' : '✕'} (${CONF[z.conf ?? 0].toLowerCase()})`));
+    if (a.callDone) log.push(`${x.short}. My recommendation: ${x.calls[a.call][0].split(':')[0]}. Weighed most: ${x.weigh[a.weigh ?? 0]}`); });
+  return FU.html({ name: 'Fed1979', cls: 'debcol wide', questions: FU.build(items, 'Pick one dissent from the three meetings. Make the strongest case for it, then give the strongest reply.'), log, effort: EF.text() });
+}
 function renderDebrief() {
   const s = score();
   return `<div class="deb"><div class="debhead"><p class="kick">Debrief</p><h2 tabindex="-1">Reading the record</h2>
     <div class="scorebar"><span><b>${s.sort}</b> of ${s.sortN}<small>speakers placed</small></span><span><b>${s.pred}</b> of 3<small>splits predicted</small></span><span><b>${s.ev}</b> of ${s.evN}<small>evidence matched</small></span></div>
     <p class="hint">Scored only on reading the evidence. Your recommendations matched the majority ${s.withMaj} of ${s.done} times, and that is not scored.</p></div>
-    <div class="debcol wide">${trail()}</div><div class="debcol"><h3>The three votes</h3><div class="tw"><table><thead><tr><th>Session</th><th>Your call</th><th>The vote</th><th>Dissents</th></tr></thead><tbody>` +
+    <div class="debcol wide">${trail()}</div>${follow()}<div class="debcol"><h3>The three votes</h3><div class="tw"><table><thead><tr><th>Session</th><th>Your call</th><th>The vote</th><th>Dissents</th></tr></thead><tbody>` +
     SES.map((x, i) => { const a = S.ans[i], d = x.members.filter((id) => x.votes[id] !== 'maj'); return `<tr><th><button class="link" data-nav="${i + 1}">${x.short}</button></th><td>${a.callDone ? x.calls[a.call][0].split(':')[0] : 'Not played'}</td><td>${a.rolled ? x.tally : 'Not seen'}</td><td>${!a.rolled ? '' : d.length ? d.map((id) => `${surname(id)} (${x.votes[id] === 'tight' ? 'firmer' : 'easier'})`).join(', ') : 'None'}</td></tr>`; }).join('') +
     `</tbody></table></div><p class="contest"><b>Still contested.</b> Whether the policy was necessary, whether it could have cost less, and who paid for it remain open. See the sources in About.</p></div>
     <div class="debcol"><h3>Three things to carry out of the room</h3><ul class="try"><li>The same data produced dissents in both directions at the first and last meetings. Disagreement was about lags, expectations and who bears the cost, not arithmetic.</li><li>The unanimous vote changed the method, not just the rate. Members who disagreed in September could each read the new method as their own.</li><li>By 1982 the money target itself was in doubt. Velocity fell when several members expected it to rise.</li></ul>
